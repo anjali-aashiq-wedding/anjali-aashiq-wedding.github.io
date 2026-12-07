@@ -14,14 +14,14 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:"Cormorant Garam
 #intro{position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;transition:opacity .9s,visibility .9s;padding:20px}
 #intro.gone{opacity:0;visibility:hidden}
 .env{position:relative;width:min(82vw,340px);aspect-ratio:1.5;background:#e9d3b0;border-radius:6px;box-shadow:0 14px 40px rgba(0,0,0,.25);cursor:pointer;perspective:900px}
-.env .paper{position:absolute;left:8%;right:8%;top:8%;bottom:6%;background:#fffaf3;border-radius:4px;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:transform 1s .5s;color:#8c1c3a}
+.env .paper{position:absolute;left:8%;right:8%;top:8%;bottom:6%;background:#fffaf3;border-radius:4px;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:transform 1s .5s,z-index 0s .5s;color:#8c1c3a}
 .env .paper b{font-size:30px;font-family:"Great Vibes",cursive;font-weight:400}
 .env .front{position:absolute;inset:0;background:linear-gradient(135deg,#dcc196 50%,transparent 50%),linear-gradient(225deg,#d2b484 50%,transparent 50%);border-radius:6px;clip-path:polygon(0 0,50% 58%,100% 0,100% 100%,0 100%);background:#dfc59b}
 .flap{position:absolute;left:0;right:0;top:0;height:58%;background:#cfb083;clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:top;transition:transform .7s;z-index:3}
 .seal{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;background:#8c1c3a;color:#f7e3c2;display:grid;place-items:center;font-family:"Great Vibes",cursive;font-size:24px;z-index:4;box-shadow:0 3px 8px rgba(0,0,0,.35);transition:opacity .4s}
 #intro.open .flap{transform:rotateX(180deg);z-index:1}
 #intro.open .seal{opacity:0}
-#intro.open .paper{transform:translateY(-55%)}
+#intro.open .paper{transform:translateY(-55%);z-index:5}
 .hint{letter-spacing:.2em;text-transform:uppercase;font-size:14px;animation:pulse 1.8s infinite}
 @keyframes pulse{50%{opacity:.35}}
 /* page */
@@ -135,7 +135,7 @@ footer{padding:40px 22px 60px;font-size:16px}
     <div class="err" id="er"></div>
     <button class="btn fill" id="sb">Send RSVP via WhatsApp</button>
   </form>
-  <div class="thanks" id="th"><p class="script" style="font-size:40px;margin:10px 0">Almost done</p><p>Kindly tap the button below and press <b>Send</b> in WhatsApp so that your response reaches us.</p><p><a class="btn fill" id="wl" target="_blank" rel="noopener" href="#">Open WhatsApp and Send</a></p><p style="font-size:16px">Thank you. We look forward to celebrating with you.</p></div>
+  <div class="thanks" id="th"><p class="script" style="font-size:40px;margin:10px 0">Almost done</p><p>Kindly tap the button below and press <b>Send</b> in WhatsApp so that your response reaches us.</p><p><a class="btn fill" id="wl" target="_blank" rel="noopener" href="#">Open WhatsApp and Send</a></p><p id="wn2" style="display:none;font-size:16px">As you are joining both days, kindly also send your response for 25th December (Eloor):</p><p><a class="btn" id="wl2" style="display:none" target="_blank" rel="noopener" href="#">Send for 25th December</a></p><p style="font-size:16px">Thank you. We look forward to celebrating with you.</p></div>
 </section>
 
 <footer class="rv">
@@ -160,7 +160,7 @@ function tick(){var d=target-Date.now(),el=document.getElementById('cd');
 tick();setInterval(tick,1000);
 document.getElementById('wa').href='https://wa.me/?text='+encodeURIComponent('You are invited to the wedding of Anjali & Aashiq, 24 & 25 December 2026. '+location.href.split('#')[0]);
 
-var RSVP_PHONE='918289935433';/* couple WhatsApp number with country code, digits only, e.g. 919876543210 */
+var RSVP_PHONE='918289935433',RSVP_PHONE_25='919633821147';/* couple WhatsApp number with country code, digits only, e.g. 919876543210 */
 var c24=document.getElementById('a24'),c25=document.getElementById('a25'),cno=document.getElementById('ano');
 function upd(){document.getElementById('acc').classList.toggle('show',c24.checked||c25.checked)}
 c24.addEventListener('change',function(){if(c24.checked)cno.checked=false;upd()});
@@ -176,7 +176,7 @@ document.getElementById('sb').addEventListener('click',function(){
  var t='RSVP - Anjali & Aashiq Wedding\nName: '+nm+'\nResponse: '+r;
  if(going){t+='\nGuests: '+document.getElementById('gn').value+'\nAccommodation on 24th (Thrissur): '+ac.value}
  var m=document.getElementById('ms').value.trim();if(m)t+='\nMessage: '+m;
- var u='https://wa.me/'+RSVP_PHONE+'?text='+encodeURIComponent(t);document.getElementById('wl').href=u;window.open(u,'_blank');
+ var q='?text='+encodeURIComponent(t),only25=c25.checked&&!c24.checked,both=c24.checked&&c25.checked,u='https://wa.me/'+(only25?RSVP_PHONE_25:RSVP_PHONE)+q;document.getElementById('wl').href=u;var w2=document.getElementById('wl2');if(both){w2.href='https://wa.me/'+RSVP_PHONE_25+q;w2.style.display='inline-block';document.getElementById('wn2').style.display='block'}window.open(u,'_blank');
  document.getElementById('rf').style.display='none';document.getElementById('th').style.display='block'});
 /* rose petal shower */
 function startPetals(){
