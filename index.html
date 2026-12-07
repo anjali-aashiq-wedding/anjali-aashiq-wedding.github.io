@@ -160,39 +160,63 @@ function tick(){var d=target-Date.now(),el=document.getElementById('cd');
 tick();setInterval(tick,1000);
 document.getElementById('wa').href='https://wa.me/?text='+encodeURIComponent('You are invited to the wedding of Anjali & Aashiq, 24 & 25 December 2026. '+location.href.split('#')[0]);
 
-var RSVP_PHONE='918289935433';/* couple WhatsApp number with country code, digits only, e.g. 919876543210 */
-var c24=document.getElementById('a24'),c25=document.getElementById('a25'),cno=document.getElementById('ano');
-function upd(){document.getElementById('acc').classList.toggle('show',c24.checked||c25.checked)}
-c24.addEventListener('change',function(){if(c24.checked)cno.checked=false;upd()});
-c25.addEventListener('change',function(){if(c25.checked)cno.checked=false;upd()});
-cno.addEventListener('change',function(){if(cno.checked){c24.checked=false;c25.checked=false}upd()});
-document.getElementById('sb').addEventListener('click',function(){
- var nm=document.getElementById('nm').value.trim(),ac=document.querySelector('input[name=ac]:checked'),er=document.getElementById('er'),going=c24.checked||c25.checked;
- if(!nm){er.textContent='Kindly enter your name.';return}
- if(!going&&!cno.checked){er.textContent='Kindly select your response.';return}
- if(going&&!ac){er.textContent='Kindly let us know about accommodation.';return}
- er.textContent='';
- var r=cno.checked?'Regretfully, we will not be able to make it':(c24.checked&&c25.checked?'We will be delighted to attend on both days: 24th December (Thrissur) and 25th December (Eloor)':(c24.checked?'We will be delighted to attend on 24th December (Thrissur)':'We will be delighted to attend on 25th December (Eloor)'));
- var t='RSVP - Anjali & Aashiq Wedding\nName: '+nm+'\nResponse: '+r;
- if(going){t+='\nGuests: '+document.getElementById('gn').value+'\nAccommodation on 24th (Thrissur): '+ac.value}
- var m=document.getElementById('ms').value.trim();if(m)t+='\nMessage: '+m;
- var u='https://wa.me/'+RSVP_PHONE+'?text='+encodeURIComponent(t);document.getElementById('wl').href=u;window.open(u,'_blank');
- document.getElementById('rf').style.display='none';document.getElementById('th').style.display='block'});
+var RSVP_PHONE_24 = '918289935433';
+var RSVP_PHONE_25 = '919633821147';
+
+c24.addEventListener('change', function(){ if (c24.checked) cno.checked = false; upd(); });
+c25.addEventListener('change', function(){ if (c25.checked) cno.checked = false; upd(); });
+cno.addEventListener('change', function(){ if (cno.checked) { c24.checked = false; c25.checked = false; upd(); } });
+
+document.getElementById('sb').addEventListener('click', function(){
+  var nm = document.getElementById('nm').value.trim(),
+      ac = document.querySelector('input[name=ac]:checked');
+  if (!nm) { er.textContent = 'Kindly enter your name.'; return; }
+  if (!going && !cno.checked) { er.textContent = 'Kindly select your response.'; return; }
+  if (going && !ac) { er.textContent = 'Kindly let us know about accommodation.'; return; }
+  er.textContent = '';
+
+  var only25 = !cno.checked && c25.checked && !c24.checked;
+  var r = cno.checked
+    ? 'Regretfully, we will not be able to make it'
+    : (c24.checked && c25.checked ? 'Attending both 24th & 25th' : (c24.checked ? 'Attending 24th' : 'Attending 25th'));
+
+  var t = 'RSVP – Anjali & Aashiq Wedding\nName: ' + nm + '\nResponse: ' + r;
+  if (going) {
+    t += '\nGuests: ' + document.getElementById('gn').value + '\nAccommodation: ' + ac.value;
+  }
+  var m = document.getElementById('ms').value.trim();
+  if (m) t += '\nMessage: ' + m;
+
+  var targetPhone = only25 ? RSVP_PHONE_25 : RSVP_PHONE_24;
+  var u = 'https://wa.me/' + targetPhone + '?text=' + encodeURIComponent(t);
+
+  document.getElementById('rf').style.display = 'none';
+  document.getElementById('th').style.display = 'block';
+  window.open(u, '_blank');
+});
+
 /* rose petal shower */
 function startPetals(){
- if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;
- var c=document.createElement('canvas');c.id='petals';document.body.appendChild(c);var x=c.getContext('2d'),W,H,dpr=window.devicePixelRatio||1;
- function rs(){W=innerWidth;H=innerHeight;c.width=W*dpr;c.height=H*dpr;x.setTransform(dpr,0,0,dpr,0,0)}rs();addEventListener('resize',rs);
- var cols=['#b5112e','#c8203c','#9b0f27','#d93a52','#7f0a20'],P=[],N=W<500?60:110;
- for(var i=0;i<N;i++)P.push({x:Math.random()*W,y:-20-Math.random()*H*1.2,s:7+Math.random()*10,vy:1+Math.random()*1.8,sw:Math.random()*6.28,sp:.01+Math.random()*.03,r:Math.random()*6.28,vr:(Math.random()-.5)*.06,c:cols[i%5],f:Math.random()*6.28});
- var t0=Date.now(),dur=11000;
- function fr(){var el=Date.now()-t0;x.clearRect(0,0,W,H);var alive=0;
-  P.forEach(function(p){p.sw+=p.sp;p.x+=Math.sin(p.sw)*1.1;p.y+=p.vy;p.r+=p.vr;p.f+=.05;
-   if(p.y>H+20){if(el<dur-4000){p.y=-20;p.x=Math.random()*W}else return}
-   alive++;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.scale(1,.55+.45*Math.abs(Math.sin(p.f)));
-   x.fillStyle=p.c;x.beginPath();x.moveTo(0,-p.s);x.bezierCurveTo(p.s*.9,-p.s*.6,p.s*.8,p.s*.6,0,p.s);x.bezierCurveTo(-p.s*.8,p.s*.6,-p.s*.9,-p.s*.6,0,-p.s);x.fill();
-   x.fillStyle='rgba(255,255,255,.12)';x.beginPath();x.ellipse(-p.s*.2,-p.s*.2,p.s*.25,p.s*.5,.4,0,6.28);x.fill();x.restore()});
-  if(alive>0&&el<dur+6000)requestAnimationFrame(fr);else c.remove()}
- requestAnimationFrame(fr)}
+  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var c = document.createElement('canvas'); c.id = 'petals'; document.body.appendChild(c);
+  var x = c.getContext('2d'), W, H, dpr = window.devicePixelRatio || 1;
+  function rs(){ W = innerWidth; H = innerHeight; c.width = W * dpr; c.height = H * dpr; x.setTransform(dpr, 0, 0, dpr, 0, 0); }
+  rs(); addEventListener('resize', rs);
+  var cols = ['#b5112e', '#c8203c', '#9b0f27', '#d93a52', '#7f0a20'], P = [], N = W < 500 ? 60 : 110;
+  for (var i = 0; i < N; i++) P.push({ x: Math.random() * W, y: -20 - Math.random() * H * 1.2, s: 7 + Math.random() * 7, vy: 1.1 + Math.random() * 1.5, vx: -.6 + Math.random() * 1.2, sw: Math.random() * 6.28, sp: .02 + Math.random() * .03, r: Math.random() * 6.28, vr: -.03 + Math.random() * .06, c: cols[i % cols.length] });
+  var t0 = Date.now(), dur = 11000;
+  function fr(){
+    var el = Date.now() - t0; x.clearRect(0, 0, W, H); var alive = 0;
+    P.forEach(function(p){
+      p.sw += p.sp; p.x += p.vx + Math.sin(p.sw) * 1.1; p.y += p.vy; p.r += p.vr;
+      if (p.y > H + 20) { if (el < dur - 4000) { p.y = -20; p.x = Math.random() * W; } else return; }
+      alive++; x.save(); x.translate(p.x, p.y); x.rotate(p.r); x.scale(1, .55 + .45 * Math.abs(Math.cos(p.sw)));
+      x.fillStyle = p.c; x.beginPath(); x.moveTo(0, -p.s); x.bezierCurveTo(p.s * .9, -p.s * .6, p.s * .9, p.s * .7, 0, p.s); x.bezierCurveTo(-p.s * .9, p.s * .7, -p.s * .9, -p.s * .6, 0, -p.s); x.fill();
+      x.fillStyle = 'rgba(255,255,255,.12)'; x.beginPath(); x.ellipse(-p.s * .2, -p.s * .2, p.s * .2, p.s * .35, -.4, 0, 6.28); x.fill(); x.restore();
+    });
+    if (alive > 0 && el < dur + 6000) requestAnimationFrame(fr); else c.remove();
+  }
+  requestAnimationFrame(fr);
+}
 </script>
 </body></html>
